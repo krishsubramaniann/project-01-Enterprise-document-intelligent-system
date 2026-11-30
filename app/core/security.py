@@ -8,10 +8,10 @@ import jwt
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.features.accounts.store import LOGIN_COOKIE
 from app.core.config import Settings
 
 _bearer = HTTPBearer(auto_error=False)
+LOGIN_COOKIE = "edis_login"
 SESSION_RE = re.compile(r"^[a-f0-9]{32}$")
 
 

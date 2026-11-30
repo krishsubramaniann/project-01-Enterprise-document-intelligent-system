@@ -25,7 +25,8 @@ from structlog.contextvars import bind_contextvars, reset_contextvars
 
 from app.features.accounts.routes import router as auth_router
 from app.routes import router
-from app.features.accounts.store import AccountStore, LOGIN_COOKIE
+from app.core.security import LOGIN_COOKIE
+from app.features.accounts.store import AccountStore
 from app.core.config import Settings
 from app.core.errors import DocumentIntelligenceError
 from app.core.logger import LOGGER_NAME, DocumentIntelligenceLogger

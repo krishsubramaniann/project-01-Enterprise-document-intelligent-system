@@ -247,7 +247,7 @@ Source files include the [document chat graph](app/features/chat/graph.py), [rou
 
 ## Low-level design
 
-- FastAPI routes validate requests and deliver responses. `PortalService` coordinates Analysis and Compare result caching, model execution, and review creation. [API routes](app/api/routes.py) · [PortalService](app/portal.py)
+- FastAPI routes validate requests and deliver responses. `PortalService` coordinates Analysis and Compare result caching, model execution, and review creation. [API routes](app/routes.py) · [PortalService](app/portal.py)
 - General and document chat serialize messages within each conversation. Different conversations can run concurrently. Document chat rechecks the knowledge-base manifest before saving a reply. [Conversation service](app/features/chat/conversations.py)
 - Index writes coordinate per knowledge base. The manifest publishes a batch after Chroma writes and source-file writes succeed. Search filters on manifest hashes, and ingestion retries use stable chunk IDs. The locks are scoped to the running app process. [Index service](app/features/documents/retrieval.py) · [Session storage](app/features/documents/storage.py)
 

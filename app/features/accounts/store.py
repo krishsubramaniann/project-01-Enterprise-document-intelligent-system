@@ -10,7 +10,6 @@ from contextlib import closing
 from pathlib import Path
 
 
-LOGIN_COOKIE = "edis_login"
 SESSION_SECONDS = 8 * 60 * 60
 
 
