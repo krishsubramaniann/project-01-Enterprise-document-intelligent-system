@@ -137,9 +137,10 @@ def test_document_chat_stream_preserves_citations_for_preview(session):
 
 
 @pytest.mark.parametrize("question", [
-    "Based on the RBI KYC directions, prepare a comprehensive compliance checklist for commercial banks",
-    "What was the total premium income, profit after tax, and solvency ratio of HDFC Life in FY 2024–25? Provide source citations.",
-    "What was HDFC Life's solvency ratio in FY 2024–25?",
+    "Based on the uploaded report, prepare a summary of the key findings",
+    "What was my hemoglobin level in the March lab results? Provide source citations.",
+    "What dose of metformin is listed in the patient's prescription?",
+    "Is my cholesterol value outside the reference range?",
 ])
 def test_document_questions_request_knowledge_base_context_instead_of_general_answers(session, question):
     portal, session_id = session

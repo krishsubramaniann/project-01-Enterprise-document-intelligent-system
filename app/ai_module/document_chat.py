@@ -45,19 +45,34 @@ SMALL_TALK = re.compile(
 )
 DOCUMENT_EVIDENCE_REQUEST = re.compile(
     r"\b(?:(?:provide|include|add|give|show|with) (?:source )?citations?|cite (?:your |the )?sources|"
-    r"based on (?:the |these |my )?(?:uploaded )?(?:documents?|reports?|files?|knowledge base)|"
-    r"(?:rbi|irdai|sebi)\b[^.?!\n]{0,60}\b(?:directions?|circulars?|regulations?)|"
-    r"kyc (?:master )?directions)\b", re.IGNORECASE,
+    r"(?:based on|according to|from|in) (?:the |these |my |this |that )?(?:uploaded )?"
+    r"(?:documents?|reports?|files?|knowledge base|lab results?|test results?|notes?|records?|prescriptions?|scans?))\b",
+    re.IGNORECASE,
 )
-FINANCIAL_METRIC = re.compile(r"\b(?:premium income|profit after tax|solvency ratio)\b", re.IGNORECASE)
-REPORTING_PERIOD = re.compile(r"\b(?:20\d{2}|fy\s*\d{2,4}|financial year)\b", re.IGNORECASE)
+# Questions about specific recorded values must come from the documents, never from general knowledge.
+LAB_TERMS = (
+    r"ldl|hdl|hba1c|a1c|glucose|sugar|hemoglobin|haemoglobin|cholesterol|triglycerides?|creatinine|"
+    r"bp|blood pressure|thyroid|tsh|platelets?|wbc|rbc|vitamin \w+|iron|ferritin|bilirubin"
+)
+RECORDED_VALUE_REQUEST = re.compile(
+    rf"\b(?:my|his|her|their|the patient'?s?|patient)\b[^.?!\n]{{0,40}}\b(?:results?|reports?|levels?|values?|readings?|"
+    rf"labs?|blood|scan|prescriptions?|medications?|diagnos[ie]s|notes?|history|doses?|{LAB_TERMS})\b",
+    re.IGNORECASE,
+)
+SUMMARIZE_RECORD_REQUEST = re.compile(
+    r"\b(?:summari[sz]e|review|explain|interpret|read|go through)\b[^.?!\n]{0,40}\b(?:notes?|reports?|results?|"
+    r"prescriptions?|records?|scans?|discharge summary|lab (?:work|tests?))\b",
+    re.IGNORECASE,
+)
 
 
 def needs_document_evidence(question: str) -> bool:
-    """Keep explicit source requests and dated financial figures on the document route."""
-    return bool(DOCUMENT_EVIDENCE_REQUEST.search(question) or (
-        FINANCIAL_METRIC.search(question) and REPORTING_PERIOD.search(question)
-    ))
+    """Keep explicit source requests and questions about recorded values on the document route."""
+    return bool(
+        DOCUMENT_EVIDENCE_REQUEST.search(question)
+        or RECORDED_VALUE_REQUEST.search(question)
+        or SUMMARIZE_RECORD_REQUEST.search(question)
+    )
 
 
 class ChatRoute(BaseModel):
