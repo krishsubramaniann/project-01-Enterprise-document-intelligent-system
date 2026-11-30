@@ -245,13 +245,7 @@ def test_source_page_preview_is_owner_scoped(build_app, tmp_path):
         assert bob.get(url).status_code == 404
         assert alice.get(f"/api/sessions/{session_id}/documents/{digest}/pages/2").status_code == 404
 
-        legacy = portal.index._legacy_parsed_folder(manifest) / parsed.name
-        portal.warehouse.write_json(legacy, portal.warehouse.read_json(parsed))
         parsed.unlink()
-        assert alice.get(url).json()["text"] == content.decode()
-        assert bob.get(url).status_code == 404
-
-        legacy.unlink()
         source = portal.warehouse.path(session_id) / f"{digest}.txt"
         source.write_bytes(content)
         assert alice.get(url).json()["text"] == content.decode()

@@ -25,7 +25,6 @@ class Settings:
     llm_provider: str = "openai"
     chat_llm_provider: str | None = None
     embedding_provider: str = "local"
-    vector_backend: str = "chroma"
     google_api_key: str = ""
     openai_api_key: str = field(default="", repr=False)
     huggingface_token: str = field(default="", repr=False)
@@ -90,7 +89,6 @@ class Settings:
             llm_provider=os.getenv("LLM_PROVIDER", "").strip().lower() or default_llm,
             chat_llm_provider=(os.getenv("CHAT_LLM_PROVIDER") or "").strip().lower() or None,
             embedding_provider=os.getenv("EMBEDDING_PROVIDER", cls.embedding_provider).lower(),
-            vector_backend=os.getenv("VECTOR_BACKEND", cls.vector_backend).lower(),
             google_api_key=google_api_key,
             openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
             huggingface_token=huggingface_token,
@@ -150,8 +148,6 @@ class Settings:
             raise ValueError("CHAT_LLM_PROVIDER must be openai or google")
         if self.embedding_provider not in ("local", "huggingface", "google"):
             raise ValueError("EMBEDDING_PROVIDER must be local, huggingface or google")
-        if self.vector_backend != "chroma":
-            raise ValueError("VECTOR_BACKEND must be chroma")
         if "google" in (self.llm_provider, self.chat_provider, self.embedding_provider):
             if not self.google_api_key:
                 raise ValueError("GOOGLE_API_KEY required for google models")

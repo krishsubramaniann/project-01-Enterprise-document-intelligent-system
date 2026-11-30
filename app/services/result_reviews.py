@@ -45,8 +45,6 @@ class ResultReviewStore:
         if not SESSION_RE.fullmatch(review_id):
             raise HTTPException(404, "Review not found")
         path = self._owner_folder(owner) / f"{review_id}.json"
-        if not path.is_file():
-            path = self.root / f"{review_id}.json"  # Review-only records created by earlier versions.
         record = SessionStorage.read_json(path, fallback={})
         if record.get("owner") != owner:
             raise HTTPException(404, "Review not found")

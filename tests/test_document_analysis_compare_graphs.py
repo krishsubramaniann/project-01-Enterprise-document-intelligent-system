@@ -14,7 +14,6 @@ from app.api.routes import router
 from app.config.config import Settings
 from app.security import current_user
 from app.services.document_workflows import PortalService
-from app.services.session_storage import SessionStorage
 
 
 @pytest.fixture
@@ -157,18 +156,6 @@ def test_saved_reports_survive_restart_and_are_searchable_by_owner(document_api,
     another_user = {"X-Test-Owner": "another-user"}
     assert client.get("/api/reports", headers=another_user).json()["reports"] == []
     assert client.get(f"/api/reports/{analysis_id}", headers=another_user).status_code == 404
-
-
-def test_old_review_records_remain_accessible_without_a_saved_report(document_api):
-    client, _ = document_api
-    portal = client.app.state.portal
-    review_id = "d" * 32
-    SessionStorage.write_json(portal.result_reviews.root / f"{review_id}.json", {
-        "review_id": review_id, "workflow": "analysis", "owner": "local-user", "created_at": "2026-11-28T12:00:00Z",
-    })
-    assert client.get("/api/reports").json()["reports"] == []
-    assert client.get(f"/api/reports/{review_id}").status_code == 404
-    assert client.put(f"/api/reviews/{review_id}", json={"status": "approved"}).status_code == 200
 
 
 @pytest.mark.parametrize("workflow", ["analysis", "compare_text", "compare_pdf"])

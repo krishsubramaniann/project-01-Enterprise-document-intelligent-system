@@ -1,5 +1,4 @@
 from hashlib import sha256
-from datetime import datetime
 from unittest.mock import patch
 
 import chromadb
@@ -108,7 +107,7 @@ def test_dataset_load_publishes_a_reusable_index_for_the_owner(index, monkeypatc
     assert portal.saved_dataset_session("another-user") is None
 
 
-def test_session_deletion_removes_current_and_owned_legacy_parsed_copies(index):
+def test_session_deletion_removes_its_parsed_copies(index):
     portal, store, sid, _ = index
     doc = ParsedDocument("report.txt", b"Document content", [Page(1, "Document content")])
     portal.ingest(sid, "owner", [doc])
@@ -116,14 +115,9 @@ def test_session_deletion_removes_current_and_owned_legacy_parsed_copies(index):
     parsed, = folder.glob("*.json")
     assert store.read_json(parsed)["session_id"] == sid
 
-    timestamp = datetime.fromisoformat(store.owned(sid, "owner")["created_at"]).astimezone()
-    legacy = portal.settings.output_dir / timestamp.strftime("%Y-%m-%d_%H-%M-%S_%f")
-    store.write_json(legacy / "previous.json", {"session_id": sid})
-    store.write_json(legacy / "unrelated.json", {"session_id": "someone else"})
     portal.index.delete_session(sid, "owner")
     assert not parsed.exists()
-    assert not (legacy / "previous.json").exists()
-    assert (legacy / "unrelated.json").exists()
+    assert not store.path(sid).exists()
 
 
 def test_individual_document_deletion_removes_only_its_index_and_files(index):

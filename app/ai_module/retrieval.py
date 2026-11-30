@@ -4,7 +4,6 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import asdict, replace
-from datetime import datetime
 from math import isfinite
 from pathlib import Path
 from threading import Lock
@@ -131,12 +130,11 @@ class IndexService:
         with self.warehouse.index_locks.hold(sid):
             from chromadb.errors import NotFoundError
 
-            manifest = self.warehouse.owned(sid, owner)
+            self.warehouse.owned(sid, owner)
             try:
                 self._client().delete_collection(self._collection_name(sid))
             except NotFoundError:
                 pass
-            self._delete_legacy_parsed(manifest)
             self.warehouse.delete(sid, owner)
 
     def delete_document(self, sid: str, owner: str, document_hash: str) -> None:
@@ -201,9 +199,6 @@ class IndexService:
         cache_name = f"{Path(document['name']).stem[:48]}_{document_hash[:16]}.json"
         pages = self._cached_source_pages(sid, document_hash, session_folder / "parsed" / cache_name)
         if pages is None:
-            legacy = self._legacy_parsed_folder(manifest)
-            pages = self._cached_source_pages(sid, document_hash, legacy / cache_name)
-        if pages is None:
             source = session_folder / f"{document_hash}{suffix}"
             if source.is_symlink() or not source.is_file():
                 raise HTTPException(404, "Source preview is not available")
@@ -245,27 +240,6 @@ class IndexService:
         ):
             return pages
         return None
-
-    def _legacy_parsed_folder(self, manifest: SessionManifest) -> Path:
-        timestamp = datetime.fromisoformat(manifest["created_at"]).astimezone()
-        return self.settings.output_dir / timestamp.strftime("%Y-%m-%d_%H-%M-%S_%f")
-
-    def _delete_legacy_parsed(self, manifest: SessionManifest) -> None:
-        """Deletes legacy parsed."""
-        folder = self._legacy_parsed_folder(manifest)
-        if not folder.is_dir() or folder.is_symlink():
-            return
-        for path in folder.glob("*.json"):
-            if path.is_symlink():
-                continue
-            try:
-                record = self.warehouse.read_json(path, fallback={})
-            except ValueError:
-                continue
-            if isinstance(record, dict) and record.get("session_id") == manifest["session_id"]:
-                path.unlink(missing_ok=True)
-        if not any(folder.iterdir()):
-            folder.rmdir()
 
     def add(self, sid: str, owner: str, documents: list[ParsedDocument], *, dataset_key: str | None = None) -> dict:
         """Embeds chunks, stores vectors and source files, and updates session metadata."""

@@ -123,7 +123,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 chat_provider=conf.chat_provider,
                 analysis_provider=conf.llm_provider,
                 embedding_provider=conf.embedding_provider,
-                vector_backend=conf.vector_backend,
             )
             try:
                 yield
