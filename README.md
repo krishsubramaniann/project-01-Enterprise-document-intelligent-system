@@ -89,7 +89,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-With the default setup, enter `OPENAI_API_KEY` for chat, analysis, and comparison, and `HF_TOKEN` for Hugging Face embeddings. Groq or Gemini can also be selected through [Configure the language model](#configure-the-language-model).
+With the default setup, enter `OPENAI_API_KEY` for chat, analysis, comparison, and scanned-document OCR. Embeddings run locally, so no other key is needed. Gemini can also be selected through [Configure the language model](#configure-the-language-model).
 
 ### 5. Start the app
 
@@ -138,7 +138,7 @@ test -f .env || cp .env.example .env
 open -e .env
 ```
 
-Set `OPENAI_API_KEY` and `HF_TOKEN` for the default setup, or see [Configure the language model](#configure-the-language-model) for Groq and Gemini. Save the file, then start the app from the project root.
+Set `OPENAI_API_KEY` for the default setup, or see [Configure the language model](#configure-the-language-model) for Gemini. Save the file, then start the app from the project root.
 
 ```sh
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8080 --reload
@@ -182,7 +182,7 @@ Each publisher branch downloads source files into the `raw/` prefix and writes v
 | --- | --- | --- |
 | UI Layer | ✅ | HTML, CSS, and JavaScript. Login, signup, and workspace UI with a collapsible, draggable-width sidebar. |
 | API Layer | ✅ | FastAPI endpoints for upload, chat, analysis, comparison, review, and health checks. |
-| AI Layer | ✅ | LangChain and LangGraph workflows. OpenAI is the default provider for chat, analysis, and comparison. Groq and Gemini can be selected through `.env`. |
+| AI Layer | ✅ | LangChain and LangGraph workflows. OpenAI is the default provider for chat, analysis, comparison, and OCR. Gemini can be selected through `.env`. |
 | Data Layer | ✅ | Chroma vector index, SQLite for accounts, and local JSON storage for chat history and review decisions. |
 | Cloud / Deployment Layer | ⏳ | A Dockerfile is available. The container build is unverified, and the AWS ECS Fargate deployment workflow is pending. |
 | Monitoring / Tracing Layer | ✅ | `structlog` JSONL logs, request IDs, and LangSmith traces. Infrastructure dashboards and alerts are pending. |
@@ -256,13 +256,12 @@ Add the API key for each provider you select. OpenAI is the default for document
 
 | Provider | `LLM_PROVIDER` | Model setting and default | API key |
 | --- | --- | --- | --- |
-| Groq | `groq` | `GROQ_CHAT_MODEL=qwen/qwen3.8-27b` | `GROQ_API_KEY` |
 | OpenAI | `openai` | `OPENAI_CHAT_MODEL=gpt-4.1-mini` | `OPENAI_API_KEY` |
 | Google Gemini | `google` | `GOOGLE_CHAT_MODEL=gemini-3.5-flash-lite` | `GOOGLE_API_KEY` |
 
-Set `CHAT_LLM_PROVIDER` to override the provider for chat only. For example, `LLM_PROVIDER=groq` and `CHAT_LLM_PROVIDER=openai` use Groq for analysis and comparison and OpenAI for chat. Leave `CHAT_LLM_PROVIDER` blank in `.env` to have chat inherit `LLM_PROVIDER`.
+Set `CHAT_LLM_PROVIDER` to override the provider for chat only. For example, `LLM_PROVIDER=google` and `CHAT_LLM_PROVIDER=openai` use Gemini for analysis and comparison and OpenAI for chat. Leave `CHAT_LLM_PROVIDER` blank in `.env` to have chat inherit `LLM_PROVIDER`.
 
-Embeddings have their own settings. With the default `EMBEDDING_PROVIDER=huggingface`, set `HF_TOKEN` in `.env`.
+Embeddings have their own settings. The default `EMBEDDING_PROVIDER=local` runs the BGE-small model on the server, so document text is not sent to an embedding vendor and no key is needed. `huggingface` (needs `HF_TOKEN`) and `google` are optional.
 
 ### Save the selection in `.env`
 
@@ -284,7 +283,7 @@ set "OPENAI_CHAT_MODEL=gpt-4.1-mini"
 env\Scripts\python.exe -m uvicorn app.main:app --port 8080
 ```
 
-For Gemini, use `set "LLM_PROVIDER=google"` and `set "GOOGLE_CHAT_MODEL=gemini-3.5-flash-lite"` before the start command. To switch back to Groq, use `set "LLM_PROVIDER=groq"`. For a chat-only override, use `set "CHAT_LLM_PROVIDER=openai"`.
+For Gemini, use `set "LLM_PROVIDER=google"` and `set "GOOGLE_CHAT_MODEL=gemini-3.5-flash-lite"` before the start command. For a chat-only override, use `set "CHAT_LLM_PROVIDER=openai"`.
 
 ### Windows PowerShell
 
@@ -294,7 +293,7 @@ $env:OPENAI_CHAT_MODEL = "gpt-4.1-mini"
 .\env\Scripts\python.exe -m uvicorn app.main:app --port 8080
 ```
 
-For Gemini, set `$env:LLM_PROVIDER = "google"` and `$env:GOOGLE_CHAT_MODEL = "gemini-3.5-flash-lite"` before starting the app. To switch back to Groq, set `$env:LLM_PROVIDER = "groq"`. For a chat-only override, set `$env:CHAT_LLM_PROVIDER = "openai"`.
+For Gemini, set `$env:LLM_PROVIDER = "google"` and `$env:GOOGLE_CHAT_MODEL = "gemini-3.5-flash-lite"` before starting the app. For a chat-only override, set `$env:CHAT_LLM_PROVIDER = "openai"`.
 
 Console settings apply to the current terminal and take precedence over the corresponding values in `.env`. The app can still read API keys from `.env`. If the app is already running, stop it with **Ctrl+C**, make the change, and start it again. Open [the local app](http://localhost:8080) after startup.
 

@@ -26,7 +26,7 @@ PASSWORD = "example test passphrase"
 
 @pytest.fixture
 def build_app(tmp_path, monkeypatch):
-    settings = Settings(storage_dir=tmp_path, groq_api_key="test", huggingface_token="test")
+    settings = Settings(storage_dir=tmp_path, openai_api_key="test")
     monkeypatch.setattr(Settings, "from_env", classmethod(lambda cls: settings))
     main = importlib.import_module("app.main")
     monkeypatch.setattr(main, "DocumentIntelligenceLogger", lambda: DocumentIntelligenceLogger(tmp_path / "logs"))
@@ -89,7 +89,7 @@ def test_account_settings_are_authenticated_and_theme_is_per_account(build_app):
         assert settings == {
             "profile": {"username": "alice", "name": "Alice", "email": None, "theme": "dark"},
             "account_label": "alice", "plan": "Free",
-            "providers": {"chat": "groq", "analysis_and_compare": "groq"},
+            "providers": {"chat": "openai", "analysis_and_compare": "openai"},
             "limits": {"requests_per_minute": 7, "requests_per_day": 40, "background_jobs": 1},
         }
         assert alice.put("/api/auth/account/theme", json={"theme": "invalid"}).status_code == 422
@@ -197,7 +197,7 @@ def test_report_downloads_are_authenticated_and_owner_scoped(build_app):
     app = build_app(auth_mode="sqlite")
     result = DocumentAnalysis(
         title="Policy summary", summary="Important policy details.", keywords=["renewal"],
-        language="en", page_count=1, mode="groq",
+        language="en", page_count=1, mode="openai",
     )
     with TestClient(app) as alice, TestClient(app) as bob:
         assert signup(alice, "alice").status_code == 204
@@ -432,7 +432,7 @@ def test_background_analysis_is_owned_and_limited_per_user(build_app, monkeypatc
     def analyze(document, instructions):
         started.set()
         assert release.wait(5)
-        return DocumentAnalysis(title="Report", summary="Done", keywords=[], language="en", page_count=1, mode="groq")
+        return DocumentAnalysis(title="Report", summary="Done", keywords=[], language="en", page_count=1, mode="openai")
 
     monkeypatch.setattr(app.state.portal, "analyze", analyze)
     with TestClient(app) as alice, TestClient(app) as bob:

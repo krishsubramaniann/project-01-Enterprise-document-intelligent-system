@@ -152,9 +152,8 @@ class DocumentAnalysisService:
         return {"result": result}
 
     def analysis_model(self):
-        """Returns the configured model, with a token limit for Groq."""
-        model = self.models.model
-        return model.bind(max_tokens=1024) if self.settings.llm_provider == "groq" else model
+        """Returns the configured chat model."""
+        return self.models.model
 
     def comparison_sections(self, text: str, model, side: str, custom_instructions: str = "") -> tuple[list[str], str]:
         """Creates section summaries for one side of a comparison."""

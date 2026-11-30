@@ -13,7 +13,7 @@ from app.utils.custom_logger import DocumentIntelligenceLogger
 def test_console_progress_and_structured_failure_details(tmp_path, monkeypatch, capsys):
     settings = Settings(
         auth_mode="local", storage_dir=tmp_path / "storage",
-        groq_api_key="test-key", huggingface_token="test-token",
+        openai_api_key="test-key",
     )
     monkeypatch.setattr(Settings, "from_env", classmethod(lambda cls: settings))
     main = importlib.import_module("app.main")
@@ -84,7 +84,7 @@ def test_console_progress_and_structured_failure_details(tmp_path, monkeypatch, 
 
 def test_request_messages_describe_the_action_and_keep_private_values_out(tmp_path, monkeypatch, capsys):
     settings = Settings(
-        storage_dir=tmp_path / "storage", groq_api_key="test-key", huggingface_token="test-token",
+        storage_dir=tmp_path / "storage", openai_api_key="test-key",
     )
     monkeypatch.setattr(Settings, "from_env", classmethod(lambda cls: settings))
     main = importlib.import_module("app.main")

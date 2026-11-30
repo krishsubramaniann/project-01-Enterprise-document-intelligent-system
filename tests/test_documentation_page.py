@@ -9,7 +9,7 @@ from app.utils.custom_logger import DocumentIntelligenceLogger
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    settings = Settings(storage_dir=tmp_path, groq_api_key="test", huggingface_token="test")
+    settings = Settings(storage_dir=tmp_path, openai_api_key="test")
     main = importlib.import_module("app.main")
     monkeypatch.setattr(
         main,

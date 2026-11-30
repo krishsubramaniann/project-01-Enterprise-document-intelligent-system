@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
-from groq import APIStatusError
+from openai import APIStatusError
 from langchain_core.runnables import RunnableLambda
 
 from app.api.routes import router

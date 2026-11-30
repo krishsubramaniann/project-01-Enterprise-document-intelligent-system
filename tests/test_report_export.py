@@ -21,7 +21,7 @@ def analysis_report() -> SavedReport:
         filenames=["policy.txt"],
         result=DocumentAnalysis(
             title="Policy summary", summary="Important policy details.", keywords=["renewal"],
-            language="en", page_count=1, mode="groq",
+            language="en", page_count=1, mode="openai",
         ),
     )
 
@@ -48,7 +48,7 @@ def test_comparison_docx_includes_overview_and_page_results():
             changes=[ChangeItem(page=2, changed=True, summary="A date changed.", reference_page=2, actual_page=3)],
             reference_pages=2,
             actual_pages=3,
-            mode="groq",
+            mode="openai",
             overview=ComparisonOverview(
                 overview="The second document updates the policy.",
                 differences=["A date changed."],

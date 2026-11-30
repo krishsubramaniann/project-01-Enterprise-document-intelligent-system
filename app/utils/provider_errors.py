@@ -4,7 +4,6 @@ from dataclasses import dataclass
 
 import httpx
 from google.genai.errors import APIError as GeminiError
-from groq import APIError as GroqError, APITimeoutError as GroqTimeout
 from openai import APIError as OpenAIError, APITimeoutError as OpenAITimeout
 
 
@@ -20,7 +19,7 @@ class ProviderFailure:
 def provider_failure(error: Exception) -> ProviderFailure | None:
     """Maps a provider SDK exception to a normalized safe failure category."""
     upstream = error
-    while not isinstance(upstream, (GroqError, OpenAIError, GeminiError, httpx.TimeoutException)):
+    while not isinstance(upstream, (OpenAIError, GeminiError, httpx.TimeoutException)):
         upstream = upstream.__cause__
         if upstream is None:
             return None
@@ -28,7 +27,7 @@ def provider_failure(error: Exception) -> ProviderFailure | None:
     status = getattr(upstream, "status_code", None)
     if status is None and isinstance(upstream, GeminiError):
         status = upstream.code
-    if isinstance(upstream, (GroqTimeout, OpenAITimeout, httpx.TimeoutException)) or status in (408, 504):
+    if isinstance(upstream, (OpenAITimeout, httpx.TimeoutException)) or status in (408, 504):
         return ProviderFailure(504, "The model provider did not respond in time. Please try again.", status)
     if status == 429:
         response = getattr(upstream, "response", None)

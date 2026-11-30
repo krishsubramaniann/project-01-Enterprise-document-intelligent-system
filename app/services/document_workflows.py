@@ -37,7 +37,6 @@ def _document_result_key(
     """Builds a cache key from the workflow, owner, settings, and version."""
     models = {
         "google": (settings.google_chat_model,),
-        "groq": (settings.groq_chat_model, *settings.groq_fallback_models),
         "openai": (settings.openai_chat_model,),
     }
     return (

@@ -41,18 +41,4 @@ class ModelProvider:
                     google_api_key=self.settings.google_api_key,
                     **generation,
                 )
-            elif self.provider == "groq":
-                from groq import RateLimitError
-                from langchain_groq import ChatGroq
-
-                model_ids = dict.fromkeys((self.settings.groq_chat_model, *self.settings.groq_fallback_models))
-                primary, *fallbacks = [
-                    ChatGroq(
-                        model=model_id,
-                        api_key=self.settings.groq_api_key,
-                        **generation,
-                    )
-                    for model_id in model_ids
-                ]
-                self._model = primary.with_fallbacks(fallbacks, exceptions_to_handle=(RateLimitError,))
         return self._model

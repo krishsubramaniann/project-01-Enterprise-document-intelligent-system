@@ -12,7 +12,7 @@ Enterprise Document Intelligence System (EDIS) lets users build a document knowl
 | API and orchestration | Uvicorn hosts FastAPI. Route handlers authenticate requests, validate inputs with Pydantic, and call `PortalService`. Async upload, dataset, analysis, and compare endpoints use a thread pool for blocking workflow work. |
 | Authentication and authorization | Local accounts use SQLite, salted scrypt password hashes, and HTTP-only login cookies. A local development mode and JWT bearer mode are also available. `APP_ENV=production` requires JWT mode. Session and review access are checked against the authenticated owner. |
 | Document ingestion and retrieval | PyMuPDF, `docx2txt`, and the TXT reader extract text. The indexer chunks text, deduplicates files by SHA-256 within the knowledge base, and writes document vectors and page metadata to a per-session Chroma collection. |
-| Model providers | `ModelProvider` builds LangChain chat models from environment settings. Groq is the default and has configured rate-limit fallbacks. OpenAI and Gemini are alternatives. `CHAT_LLM_PROVIDER` can override the shared provider for chat. Embedding configuration is independent of chat model configuration. |
+| Model providers | `ModelProvider` builds LangChain chat models from environment settings. OpenAI is the default and Gemini is an alternative. `CHAT_LLM_PROVIDER` can override the shared provider for chat. Embedding configuration is independent of chat model configuration. |
 | AI workflows | LangGraph orchestrates document chat, segmented analysis, and document comparison. General chat goes directly through the chat service and the selected LLM. `PromptManager` holds the prompts. |
 | Cache and review | `cachetools` keeps successful analysis and comparison results in process memory. Each returned result has its own review record, with an approval or a request for changes and a note. |
 | Observability and evaluation | `structlog` writes JSONL logs to the console and files. Optional LangSmith traces share the request ID. The offline Document Chat benchmark produces a local JSON report. GitHub Actions runs Flake8 and pytest. |
@@ -42,7 +42,7 @@ flowchart LR
 - **Upload Documents** reads files selected in the browser. **Load Dataset** reads the configured `DATASET_DIR`, which defaults to `documents/`. The dataset fingerprint supports saved-index reuse for the same owner when the dataset and compatible index still match.
 - The parser applies filename, extension, size, and extraction limits. PDF extraction preserves page numbers. Image-only scans require a separate OCR step before ingestion.
 - The indexer uses overlapping chunks and deterministic chunk IDs. Chroma stores text, source filename, page number, and file hash with the vector. The manifest tracks indexed documents and the embedding profile used for that session.
-- Embeddings use Hugging Face Inference by default, with Google embeddings configurable. If hosted Hugging Face credits are unavailable while building an empty index, the app can use the local FastEmbed model. Query embeddings use the profile recorded in the index.
+- Embeddings run locally with the FastEmbed BGE-small model by default. Hugging Face Inference and Google embeddings are optional. Query embeddings use the profile recorded in the index.
 
 ## 3. General chat, document chat, and memory
 
