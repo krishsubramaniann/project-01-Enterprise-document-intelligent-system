@@ -1,5 +1,7 @@
 # Enterprise Document Intelligence System
 
+> New here? Read `ARCHITECTURE.md` in the repository root. It gives a read-this-first order for the code and a 10-step guide to building an enterprise-grade AI application with this project.
+
 ## Key Features
 
 ### Document Chat
@@ -103,9 +105,10 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080) in your browser. Press **Ctr
 
 ### Run the standalone Streamlit downloader
 
-Open a separate terminal in the project root, activate `env` as shown above, and run:
+Open a separate terminal in the project root, activate `env` as shown above, install the downloader's extra packages, and run:
 
 ```cmd
+python -m pip install -r requirements-downloader.txt
 python -m streamlit run data_downloading_script/streamlit_app.py
 ```
 
@@ -144,7 +147,7 @@ Set `OPENAI_API_KEY` for the default setup, or see [Configure the language model
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8080 --reload
 ```
 
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080). To run the separate [Streamlit downloader](#run-the-standalone-streamlit-downloader), use the same Streamlit command after activating the macOS environment.
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). To run the separate [Streamlit downloader](#run-the-standalone-streamlit-downloader), install `requirements-downloader.txt` and use the same Streamlit command after activating the macOS environment.
 
 ## Planned AWS ETL Pipeline
 

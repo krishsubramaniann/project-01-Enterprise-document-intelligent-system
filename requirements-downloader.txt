@@ -1,0 +1,4 @@
+# Only for the standalone document downloader in data_downloading_script/.
+# The EDIS app does not need these packages.
+streamlit>=1.45,<2
+requests>=2.32,<3
