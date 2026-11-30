@@ -445,3 +445,44 @@ def test_document_chat_rechecks_manifest_before_saving_reply(session):
             portal.chat(session_id, "owner", AskRequest(question="Check the document."))
     assert error.value.status_code == 409
     assert portal.session_detail(session_id, "owner")["history"] == []
+
+
+def _save_exchange(portal, path, conversation_id, number):
+    from app.ai_module.schemas import ChatResponse
+
+    result = ChatResponse(answer=f"answer {number}", sources=[], session_id=None, mode="openai")
+    data = AskRequest(question=f"question {number}", conversation_id=conversation_id)
+    portal.conversations._save_chat_turns(path, portal.warehouse.read_history(path), data, result)
+
+
+def test_a_busy_conversation_does_not_erase_other_conversations(session):
+    portal, session_id = session
+    path = portal.warehouse.path(session_id) / "history.json"
+    older, busy = "1" * 32, "2" * 32
+
+    _save_exchange(portal, path, older, 0)
+    for number in range(30):
+        _save_exchange(portal, path, busy, number)
+
+    history = portal.warehouse.read_history(path)
+    assert [turn["content"] for turn in history if turn["conversation_id"] == older] == ["question 0", "answer 0"]
+    busy_turns = [turn["content"] for turn in history if turn["conversation_id"] == busy]
+    assert len(busy_turns) == 40
+    assert busy_turns[-1] == "answer 29" and busy_turns[0] == "question 10"
+
+
+def test_history_file_stays_bounded_across_many_conversations(session):
+    from app.services import conversations
+
+    portal, session_id = session
+    path = portal.warehouse.path(session_id) / "history.json"
+    history = [
+        {"role": "user", "content": f"q{n}", "conversation_id": f"{n:032x}"} for n in range(conversations.MAX_STORED_TURNS + 50)
+    ]
+
+    trimmed = portal.conversations._trim_history(history)
+
+    assert len(trimmed) == conversations.MAX_STORED_TURNS
+    assert trimmed[-1]["content"] == f"q{conversations.MAX_STORED_TURNS + 49}"
+    assert trimmed[0]["content"] == "q50"
+    assert portal.conversations._trim_history([]) == [] and path.exists()

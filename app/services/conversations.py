@@ -13,6 +13,9 @@ from app.config.config import Settings
 from app.security import SESSION_RE
 from app.services.session_storage import SessionStorage, StoredMessage
 
+MAX_TURNS_PER_CONVERSATION = 40
+MAX_STORED_TURNS = 2000  # Bounds the history file when many conversations accumulate.
+
 
 class ConversationService:
     """Routes chat and persists general and document histories."""
@@ -190,6 +193,19 @@ class ConversationService:
         """Builds a conversation record from its history and identifier."""
         return [turn for turn in history if turn.get("conversation_id") == conversation_id]
 
+    @staticmethod
+    def _trim_history(history: list[StoredMessage]) -> list[StoredMessage]:
+        """Keeps the newest turns of each conversation, so a busy chat cannot erase the others."""
+        kept: list[StoredMessage] = []
+        counts: dict[str | None, int] = {}
+        for turn in reversed(history):
+            key = turn.get("conversation_id")
+            if counts.get(key, 0) < MAX_TURNS_PER_CONVERSATION and len(kept) < MAX_STORED_TURNS:
+                counts[key] = counts.get(key, 0) + 1
+                kept.append(turn)
+        kept.reverse()
+        return kept
+
     def _save_chat_turns(self, path: Path, history: list[StoredMessage], data: AskRequest, result: ChatResponse) -> None:
         """Adds and persists the user and assistant turns."""
         turns: list[StoredMessage] = [
@@ -206,7 +222,7 @@ class ConversationService:
                 turn["conversation_id"] = data.conversation_id
                 if title:
                     turn["conversation_title"] = title
-        self.warehouse.write_json(path, (history + turns)[-40:])
+        self.warehouse.write_json(path, self._trim_history(history + turns))
 
     def chat(self, sid: str, user: str, data: AskRequest) -> ChatResponse:
         """Routes a document-chat request through retrieval and answer generation."""
