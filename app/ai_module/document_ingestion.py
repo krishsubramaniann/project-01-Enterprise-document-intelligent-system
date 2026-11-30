@@ -17,16 +17,10 @@ from typing import Protocol
 from fastapi import HTTPException, UploadFile
 from structlog import get_logger
 
-from app.ai_module import document_ocr
 from app.config.config import Settings
 from app.utils.custom_logger import LOGGER_NAME
 
-IMAGE_TYPES = {".png": b"\x89PNG\r\n\x1a\n", ".jpg": b"\xff\xd8\xff", ".jpeg": b"\xff\xd8\xff"}
-SUPPORTED = {".pdf", ".docx", ".txt", *IMAGE_TYPES}
-SUPPORTED_LABEL = ".pdf, .docx, .txt, .png, .jpg, .jpeg"
-SCANNED_PAGE_MAX_CHARS = 25
-OCR_DPI = 150
-OCR_MAX_IMAGE_SIDE = 2000
+SUPPORTED = {".pdf", ".docx", ".txt"}
 LOCAL_EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 PDF_PARSE_LOCK = Lock()
 logger = get_logger(LOGGER_NAME)
@@ -198,52 +192,20 @@ def validate_file_type(name: str, content: bytes) -> str:
     """Validates file type."""
     extension = Path(name).suffix.lower()
     if extension not in SUPPORTED:
-        raise HTTPException(status_code=415, detail=f"Supported extensions: {SUPPORTED_LABEL}")
+        raise HTTPException(status_code=415, detail="Supported extensions: .pdf, .docx, .txt")
     if not content:
         raise HTTPException(status_code=400, detail="Empty document")
     return extension
 
 
-def _table_markdown(page) -> str:
-    """Returns the page's tables as Markdown so each row's cells stay together."""
-    try:
-        tables = page.find_tables().tables
-    except (ValueError, RuntimeError, AttributeError):
-        return ""
-    blocks = []
-    for table in tables:
-        rows = [[(cell or "").replace("\n", " ").replace("|", "/").strip() for cell in row] for row in table.extract()]
-        rows = [row for row in rows if any(row)]
-        width = max((len(row) for row in rows), default=0)
-        if len(rows) < 2 or width < 2:
-            continue
-        lines = ["| " + " | ".join(row + [""] * (width - len(row))) + " |" for row in rows]
-        lines.insert(1, "| " + " | ".join(["---"] * width) + " |")
-        blocks.append("\n".join(lines))
-    return "Tables on this page (rows kept together):\n\n" + "\n\n".join(blocks) if blocks else ""
-
-
-def _image_to_png(content: bytes, extension: str) -> bytes:
-    """Decodes a photo or scan and returns a PNG no larger than the OCR size limit."""
-    import fitz
-
-    if not content.startswith(IMAGE_TYPES[extension]):
-        raise HTTPException(422, f"The file is not a valid {extension} image.")
-    with PDF_PARSE_LOCK, fitz.open(stream=content, filetype=extension.lstrip(".")) as image:
-        page = image[0]
-        zoom = min(1.0, OCR_MAX_IMAGE_SIDE / max(page.rect.width, page.rect.height, 1))
-        return page.get_pixmap(matrix=fitz.Matrix(zoom, zoom)).tobytes("png")
-
-
 def parse_bytes(filename: str, content: bytes, settings: Settings) -> ParsedDocument:
-    """Extracts page-aware text from validated PDF, DOCX, TXT, or scanned-image bytes."""
+    """Extracts page-aware text from validated PDF, DOCX, or UTF-8 TXT bytes."""
     name = clean_filename(filename)
     extension = validate_file_type(name, content)
     if len(content) > settings.max_upload_mb * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File too large")
 
     pages: list[Page]
-    scanned: list[tuple[int, bytes]] = []  # (index in pages, PNG) of pages that need OCR
     try:
         if extension == ".pdf":
             if not content.startswith(b"%PDF-"):
@@ -257,29 +219,12 @@ def parse_bytes(filename: str, content: bytes, settings: Settings) -> ParsedDocu
                     raise HTTPException(status_code=413, detail="Too many PDF pages")
                 pages = []
                 extracted_chars = 0
-                find_tables = len(pdf) <= settings.table_extraction_max_pages
                 for number, page in enumerate(pdf, start=1):
                     text = (page.get_text("text") or "").strip()
-                    if len(text) < SCANNED_PAGE_MAX_CHARS and page.get_images():
-                        # A page that is only an image, such as a scanned lab report.
-                        if not document_ocr.ocr_available(settings):
-                            raise HTTPException(422, document_ocr.NEEDS_OCR_DETAIL)
-                        if len(scanned) >= settings.max_ocr_pages:
-                            raise HTTPException(
-                                413, f"More than {settings.max_ocr_pages} pages need OCR. Split the file or raise MAX_OCR_PAGES.",
-                            )
-                        scanned.append((len(pages), page.get_pixmap(dpi=OCR_DPI).tobytes("png")))
-                    elif find_tables and (tables := _table_markdown(page)):
-                        text = f"{text}\n\n{tables}".strip()
                     extracted_chars += len(text)
                     if extracted_chars > settings.max_extracted_chars:
                         raise HTTPException(413, f"Extracted text exceeds {settings.max_extracted_chars:,} characters")
                     pages.append(Page(number, text))
-        elif extension in IMAGE_TYPES:
-            if not document_ocr.ocr_available(settings):
-                raise HTTPException(422, document_ocr.NEEDS_OCR_DETAIL)
-            scanned.append((0, _image_to_png(content, extension)))
-            pages = [Page(1, "")]
         elif extension == ".docx":
             if not zipfile.is_zipfile(io.BytesIO(content)):
                 raise HTTPException(422, "The file is not a valid DOCX archive.")
@@ -306,12 +251,8 @@ def parse_bytes(filename: str, content: bytes, settings: Settings) -> ParsedDocu
         if extension == ".txt" and isinstance(exc, UnicodeError):
             detail = "The TXT file could not be decoded. Save it as UTF-8 and try again."
         raise HTTPException(422, detail) from exc
-    if scanned:
-        texts = document_ocr.transcribe_pages([png for _, png in scanned], settings)
-        for (index, _), text in zip(scanned, texts):
-            pages[index] = Page(pages[index].number, text)
     if not any(page.text for page in pages):
-        raise HTTPException(status_code=422, detail="No extractable text was found in the file.")
+        raise HTTPException(status_code=422, detail="No extractable text; scanned PDF needs OCR")
     if sum(len(page.text) for page in pages) > settings.max_extracted_chars:
         raise HTTPException(
             status_code=413,
@@ -332,11 +273,7 @@ def chunk_pages(doc: ParsedDocument, chunk_size: int, overlap: int) -> list[dict
             end = min(start + chunk_size, len(text))
             # Prefer whitespace boundary for readable citations, without stalling progress.
             if end < len(text):
-                # Prefer a line break so table rows and paragraphs stay whole, then a space.
-                floor = max(start + chunk_size // 2, end - 400)
-                boundary = text.rfind("\n", floor, end)
-                if boundary <= start:
-                    boundary = text.rfind(" ", max(start + chunk_size // 2, end - 80), end)
+                boundary = text.rfind(" ", max(start + chunk_size // 2, end - 80), end)
                 if boundary > start:
                     end = boundary
             piece = text[start:end].strip()
@@ -344,13 +281,7 @@ def chunk_pages(doc: ParsedDocument, chunk_size: int, overlap: int) -> list[dict
                 chunks.append({"document": doc.filename, "page": page.number, "text": piece})
             if end >= len(text):
                 break
-            next_start = max(start + 1, end - overlap)
-            if text[next_start - 1] != "\n":
-                # Begin the overlap on a whole line so a table row is never cut in half.
-                line_break = text.find("\n", next_start, end)
-                if line_break != -1:
-                    next_start = line_break + 1
-            start = next_start
+            start = max(start + 1, end - overlap)
     return chunks
 
 

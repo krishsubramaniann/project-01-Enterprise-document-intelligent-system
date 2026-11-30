@@ -50,8 +50,6 @@ class Settings:
     model_timeout_seconds: int = 30
     model_max_retries: int = 1
     max_files_per_request: int = 5
-    max_ocr_pages: int = 30
-    table_extraction_max_pages: int = 100
     max_dataset_files: int = 100
     max_dataset_file_mb: int = 50
     max_dataset_pages: int = 1000
@@ -121,10 +119,6 @@ class Settings:
             model_timeout_seconds=int(os.getenv("MODEL_TIMEOUT_SECONDS", str(cls.model_timeout_seconds))),
             model_max_retries=int(os.getenv("MODEL_MAX_RETRIES", str(cls.model_max_retries))),
             max_files_per_request=int(os.getenv("MAX_FILES_PER_REQUEST", str(cls.max_files_per_request))),
-            max_ocr_pages=int(os.getenv("MAX_OCR_PAGES", str(cls.max_ocr_pages))),
-            table_extraction_max_pages=int(
-                os.getenv("TABLE_EXTRACTION_MAX_PAGES", str(cls.table_extraction_max_pages))
-            ),
             max_dataset_files=int(os.getenv("MAX_DATASET_FILES", str(cls.max_dataset_files))),
             max_dataset_file_mb=int(os.getenv("MAX_DATASET_FILE_MB", str(cls.max_dataset_file_mb))),
             max_dataset_pages=int(os.getenv("MAX_DATASET_PAGES", str(cls.max_dataset_pages))),
@@ -187,8 +181,6 @@ class Settings:
             raise ValueError("Retrieval similarity must be 0 to 1 and candidate multiplier 1 to 10")
         if not isfinite(self.model_temperature) or not 0 <= self.model_temperature <= 1 or not 0 <= self.model_max_retries <= 3:
             raise ValueError("Model temperature must be 0 to 1 and model retries 0 to 3")
-        if self.max_ocr_pages < 0 or self.table_extraction_max_pages < 0:
-            raise ValueError("MAX_OCR_PAGES and TABLE_EXTRACTION_MAX_PAGES cannot be negative")
         if not 1 <= self.chunk_overlap < self.chunk_size:
             raise ValueError("CHUNK_OVERLAP must be >= 1 and < CHUNK_SIZE")
         if "*" in self.cors_origins:

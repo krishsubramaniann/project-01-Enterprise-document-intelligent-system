@@ -4,7 +4,7 @@
 
 ### Document Chat
 - General AI chat and conversational chat with one or more uploaded documents.
-- Supports PDF, DOCX, TXT, PNG, and JPG files, including scanned and photographed documents (OCR), drag-and-drop upload, multiple-file upload, and the predefined server dataset.
+- Supports PDF, DOCX, and TXT files, drag-and-drop upload, multiple-file upload, and the predefined server dataset.
 - Lets users create and switch between named knowledge bases; the Document Library lists indexed files and supports individual deletion.
 - Reopens existing knowledge bases and provides Chat History to continue contextual follow-ups.
 - Streams chat replies as they are generated. Citations show source filenames, page numbers, and evidence excerpts; preview a cited page's extracted text with the matching excerpt highlighted when available.
@@ -247,25 +247,6 @@ Source files include the [document chat graph](app/ai_module/document_chat_graph
 - FastAPI routes validate requests and deliver responses. `PortalService` coordinates Analysis and Compare result caching, model execution, and review creation. [API routes](app/api/routes.py) · [PortalService](app/services/document_workflows.py)
 - General and document chat serialize messages within each conversation. Different conversations can run concurrently. Document chat rechecks the knowledge-base manifest before saving a reply. [Conversation service](app/services/conversations.py)
 - Index writes coordinate per knowledge base. The manifest publishes a batch after Chroma writes and source-file writes succeed. Search filters on manifest hashes, and ingestion retries use stable chunk IDs. The locks are scoped to the running app process. [Index service](app/ai_module/retrieval.py) · [Session storage](app/services/session_storage.py)
-
-## Medical and scanned documents
-
-EDIS works on your own files, not only the sample dataset. For lab reports, doctor's notes, prescriptions, and other results:
-
-- **Text PDFs, DOCX, and TXT** are read directly. Tables in PDFs of up to 100 pages (`TABLE_EXTRACTION_MAX_PAGES`) are kept as Markdown rows, so a test name stays with its value, unit, reference range, and flag.
-- **Scanned PDFs and photos (PNG, JPG)** are transcribed page by page with the OpenAI vision model. Up to 30 scanned pages per file (`MAX_OCR_PAGES`; set it to `0` to turn OCR off). The prompt asks for a verbatim transcription and `[illegible]` instead of guessed values. Always check scanned numbers against the original.
-- **Answers** quote values, units, ranges, and flags as written and name the source document and page. EDIS does not diagnose or recommend treatment.
-
-### What leaves your server
-
-| Step | Sent to |
-| --- | --- |
-| Chat, analysis, comparison | OpenAI (excerpts or document text) |
-| OCR of scanned pages and photos | OpenAI (page images) |
-| Embeddings (default `EMBEDDING_PROVIDER=local`) | Nowhere. They run on the server. |
-| LangSmith traces (opt-in) | LangSmith. Inputs and outputs are hidden. |
-
-Before using real patient data, confirm that your OpenAI agreement and your region's health-privacy rules (for example HIPAA, which needs a business associate agreement) allow it. EDIS is a reading aid, not a medical device.
 
 ## Configure the language model
 
