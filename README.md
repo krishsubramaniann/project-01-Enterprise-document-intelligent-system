@@ -89,7 +89,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-With the default setup, enter `OPENAI_API_KEY` for chat, analysis, comparison, and scanned-document OCR. Embeddings run locally, so no other key is needed. Gemini can also be selected through [Configure the language model](#configure-the-language-model).
+With the default setup, enter `OPENAI_API_KEY` for chat, analysis, and comparison. Embeddings run locally, so no other key is needed. Gemini can also be selected through [Configure the language model](#configure-the-language-model).
 
 ### 5. Start the app
 
@@ -182,7 +182,7 @@ Each publisher branch downloads source files into the `raw/` prefix and writes v
 | --- | --- | --- |
 | UI Layer | ✅ | HTML, CSS, and JavaScript. Login, signup, and workspace UI with a collapsible, draggable-width sidebar. |
 | API Layer | ✅ | FastAPI endpoints for upload, chat, analysis, comparison, review, and health checks. |
-| AI Layer | ✅ | LangChain and LangGraph workflows. OpenAI is the default provider for chat, analysis, comparison, and OCR. Gemini can be selected through `.env`. |
+| AI Layer | ✅ | LangChain and LangGraph workflows. OpenAI is the default provider for chat, analysis, and comparison. Gemini can be selected through `.env`. |
 | Data Layer | ✅ | Chroma vector index, SQLite for accounts, and local JSON storage for chat history and review decisions. |
 | Cloud / Deployment Layer | ⏳ | A Dockerfile is available. The container build is unverified, and the AWS ECS Fargate deployment workflow is pending. |
 | Monitoring / Tracing Layer | ✅ | `structlog` JSONL logs, request IDs, and LangSmith traces. Infrastructure dashboards and alerts are pending. |
