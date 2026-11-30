@@ -5,7 +5,7 @@ from html import escape
 from io import BytesIO
 from typing import Literal
 
-from app.ai_module.schemas import CompareResponse, DocumentAnalysis, SavedReport
+from app.schemas import CompareResponse, DocumentAnalysis, SavedReport
 
 ReportFormat = Literal["pdf", "docx"]
 

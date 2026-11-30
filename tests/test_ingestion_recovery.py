@@ -5,9 +5,9 @@ import chromadb
 import pytest
 from chromadb.api.models.Collection import Collection
 
-from app.ai_module.document_ingestion import Page, ParsedDocument
-from app.config.config import Settings
-from app.services.document_workflows import PortalService
+from app.features.documents.ingestion import Page, ParsedDocument
+from app.core.config import Settings
+from app.portal import PortalService
 
 
 class TestEmbeddings:

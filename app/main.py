@@ -23,15 +23,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from structlog import get_logger
 from structlog.contextvars import bind_contextvars, reset_contextvars
 
-from app.api.auth_routes import router as auth_router
+from app.features.accounts.routes import router as auth_router
 from app.api.routes import router
-from app.services.accounts import AccountStore, LOGIN_COOKIE
-from app.config.config import Settings
-from app.utils.custom_exception import DocumentIntelligenceError
-from app.utils.custom_logger import LOGGER_NAME, DocumentIntelligenceLogger
-from app.utils.provider_errors import provider_failure
-from app.utils.request_logging import request_log_fields
-from app.services.document_workflows import PortalService
+from app.features.accounts.store import AccountStore, LOGIN_COOKIE
+from app.core.config import Settings
+from app.core.errors import DocumentIntelligenceError
+from app.core.logger import LOGGER_NAME, DocumentIntelligenceLogger
+from app.llm.provider_errors import provider_failure
+from app.core.request_logging import request_log_fields
+from app.portal import PortalService
 
 UI = Path(__file__).resolve().parent / "ui"
 PROJECT_README = UI.parent.parent / "README.md"

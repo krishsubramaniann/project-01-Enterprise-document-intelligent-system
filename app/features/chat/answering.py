@@ -12,10 +12,10 @@ from langchain_core.utils.json import parse_partial_json
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
 from structlog import get_logger
 
-from app.utils.model_provider import ModelProvider
-from app.config.config import Settings
-from app.ai_module.prompt_manager import PromptManager
-from app.utils.custom_logger import LOGGER_NAME
+from app.llm.model_provider import ModelProvider
+from app.core.config import Settings
+from app.llm.prompt_manager import PromptManager
+from app.core.logger import LOGGER_NAME
 
 logger = get_logger(LOGGER_NAME)
 NO_DOCUMENT_EVIDENCE = (

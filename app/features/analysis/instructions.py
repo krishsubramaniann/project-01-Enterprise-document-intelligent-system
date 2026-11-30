@@ -4,8 +4,8 @@ from hashlib import sha256
 from pathlib import Path
 from threading import Lock
 
-from app.ai_module.schemas import DocumentWorkflow, InstructionDefaults
-from app.services.session_storage import SessionStorage
+from app.schemas import DocumentWorkflow, InstructionDefaults
+from app.features.documents.storage import SessionStorage
 
 
 class InstructionDefaultsStore:

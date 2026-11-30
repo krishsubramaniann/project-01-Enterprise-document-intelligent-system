@@ -8,11 +8,11 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.testclient import TestClient
 from langchain_core.runnables import RunnableLambda
 
-from app.ai_module.schemas import AskRequest
+from app.schemas import AskRequest
 from app.api.routes import router
-from app.config.config import Settings
-from app.security import current_user
-from app.services.document_workflows import PortalService
+from app.core.config import Settings
+from app.core.security import current_user
+from app.portal import PortalService
 
 
 @pytest.fixture
@@ -448,7 +448,7 @@ def test_document_chat_rechecks_manifest_before_saving_reply(session):
 
 
 def _save_exchange(portal, path, conversation_id, number):
-    from app.ai_module.schemas import ChatResponse
+    from app.schemas import ChatResponse
 
     result = ChatResponse(answer=f"answer {number}", sources=[], session_id=None, mode="openai")
     data = AskRequest(question=f"question {number}", conversation_id=conversation_id)
@@ -472,7 +472,7 @@ def test_a_busy_conversation_does_not_erase_other_conversations(session):
 
 
 def test_history_file_stays_bounded_across_many_conversations(session):
-    from app.services import conversations
+    from app.features.chat import conversations
 
     portal, session_id = session
     path = portal.warehouse.path(session_id) / "history.json"

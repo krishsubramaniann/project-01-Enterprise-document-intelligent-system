@@ -7,9 +7,9 @@ import httpx
 from google.genai.errors import ClientError as GeminiClientError
 from openai import RateLimitError as OpenAIRateLimit
 
-from app.config.config import Settings
-from app.utils.model_provider import ModelProvider
-from app.utils.provider_errors import provider_failure
+from app.core.config import Settings
+from app.llm.model_provider import ModelProvider
+from app.llm.provider_errors import provider_failure
 
 
 class ModelProviderConfigTests(unittest.TestCase):

@@ -17,8 +17,8 @@ from typing import Protocol
 from fastapi import HTTPException, UploadFile
 from structlog import get_logger
 
-from app.config.config import Settings
-from app.utils.custom_logger import LOGGER_NAME
+from app.core.config import Settings
+from app.core.logger import LOGGER_NAME
 
 SUPPORTED = {".pdf", ".docx", ".txt"}
 LOCAL_EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"

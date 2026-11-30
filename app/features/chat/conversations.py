@@ -6,12 +6,12 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from app.ai_module.document_chat import DocumentChatService, NO_KNOWLEDGE_BASE_SELECTED
-from app.ai_module.schemas import AskRequest, ChatResponse, SourceHit
-from app.ai_module.retrieval import IndexService
-from app.config.config import Settings
-from app.security import SESSION_RE
-from app.services.session_storage import SessionStorage, StoredMessage
+from app.features.chat.answering import DocumentChatService, NO_KNOWLEDGE_BASE_SELECTED
+from app.schemas import AskRequest, ChatResponse, SourceHit
+from app.features.documents.retrieval import IndexService
+from app.core.config import Settings
+from app.core.security import SESSION_RE
+from app.features.documents.storage import SessionStorage, StoredMessage
 
 MAX_TURNS_PER_CONVERSATION = 40
 MAX_STORED_TURNS = 2000  # Bounds the history file when many conversations accumulate.

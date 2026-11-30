@@ -11,15 +11,15 @@ Upload documents. EDIS splits them into page-aware chunks, embeds them, and stor
 | # | File | Why |
 | --- | --- | --- |
 | 1 | `app/api/routes.py` | Every endpoint. Shows what the product does. |
-| 2 | `app/services/document_workflows.py` | `PortalService` wires every service together. |
-| 3 | `app/services/conversations.py` | Chat routing, history, saving turns. |
-| 4 | `app/ai_module/document_chat.py` | Router, guardrails, grounded answers, streaming. |
-| 5 | `app/ai_module/document_chat_graph.py` | The LangGraph chat flow (rewrite, search, retry, answer). |
-| 6 | `app/ai_module/retrieval.py` | Chroma index, search, similarity floor, re-ranking. |
-| 7 | `app/ai_module/document_ingestion.py` | Parsing, validation, chunking, embedding providers. |
-| 8 | `app/ai_module/document_analysis.py`, `document_compare.py` | The two LangGraph map-reduce workflows. |
-| 9 | `app/services/session_storage.py`, `result_reviews.py` | Where state lives on disk. |
-| 10 | `app/main.py`, `app/security.py`, `app/services/request_limits.py`, `background_jobs.py` | Middleware, auth, quotas, background work. |
+| 2 | `app/portal.py` | `PortalService` wires every service together. |
+| 3 | `app/features/chat/conversations.py` | Chat routing, history, saving turns. |
+| 4 | `app/features/chat/answering.py` | Router, guardrails, grounded answers, streaming. |
+| 5 | `app/features/chat/graph.py` | The LangGraph chat flow (rewrite, search, retry, answer). |
+| 6 | `app/features/documents/retrieval.py` | Chroma index, search, similarity floor, re-ranking. |
+| 7 | `app/features/documents/ingestion.py` | Parsing, validation, chunking, embedding providers. |
+| 8 | `app/features/analysis/service.py`, `document_compare.py` | The two LangGraph map-reduce workflows. |
+| 9 | `app/features/documents/storage.py`, `result_reviews.py` | Where state lives on disk. |
+| 10 | `app/main.py`, `app/core/security.py`, `app/core/request_limits.py`, `background_jobs.py` | Middleware, auth, quotas, background work. |
 
 Trace one chat request end to end before reading anything else: `POST /api/sessions/{id}/chat/stream` in `routes.py` → `ConversationService.chat_stream` → `general_reply_events` (router) → `rewrite_query` → `IndexService.search` → `answer_events` → saved turn. The request ID in the JSON logs lets you follow it. The diagram `edis_probelem_statement_and_diagram/edis_chat_request_sequence.png` draws the same path.
 
@@ -56,7 +56,7 @@ Trace one chat request end to end before reading anything else: `POST /api/sessi
 - **Exercise:** sign in as one account and request `GET /api/sessions/{id}` with another account's session ID. It returns 404, not the data. Find the line in `session_storage.py` (`owned`) that does this.
 
 ### 7. Evaluation (the biggest gap)
-- **Here:** `python -m app.ai_module.evals` runs 7 cases against a synthetic handbook.
+- **Here:** `python -m app.evals` runs 7 cases against a synthetic handbook.
 - **Missing:** a question set on real documents, retrieval metrics (Recall@k), and answer-quality scoring.
 - **See also:** `Complete evaluation architecture.png` in the diagram folder shows the intended evaluation design.
 - **Exercise:** turn the questions from step 1 into a JSON file. For each, record whether the right page appears in the top 4 retrieved chunks. Re-run it after every change in steps 2–5. This is the most valuable habit in the guide.
@@ -88,4 +88,4 @@ Trace one chat request end to end before reading anything else: `POST /api/sessi
 - App: `python -m uvicorn app.main:app --host 127.0.0.1 --port 8080 --reload`
 - Tests: `python -m pytest -q tests`
 - Lint and security: `python -m flake8 --select E9,F app tests` and `python -m bandit -r app -ll`
-- Offline evaluation: `python -m app.ai_module.evals`
+- Offline evaluation: `python -m app.evals`

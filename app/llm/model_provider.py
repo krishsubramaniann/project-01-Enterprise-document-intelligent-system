@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.config.config import Settings
+from app.core.config import Settings
 
 
 class ModelProvider:

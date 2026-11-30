@@ -14,13 +14,13 @@ from langgraph.types import Send
 from pydantic import ValidationError
 from structlog import get_logger
 
-from app.ai_module.document_ingestion import ParsedDocument
-from app.utils.model_provider import ModelProvider
-from app.ai_module.prompt_manager import PromptManager
-from app.ai_module.schemas import DocumentAnalysis
-from app.config.config import Settings
-from app.utils.custom_logger import LOGGER_NAME
-from app.utils.provider_errors import is_provider_input_too_large
+from app.features.documents.ingestion import ParsedDocument
+from app.llm.model_provider import ModelProvider
+from app.llm.prompt_manager import PromptManager
+from app.schemas import DocumentAnalysis
+from app.core.config import Settings
+from app.core.logger import LOGGER_NAME
+from app.llm.provider_errors import is_provider_input_too_large
 
 ANALYSIS_BATCH_CHARS = 16_000
 FINAL_SUMMARY_CHARS = 8_000

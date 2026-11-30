@@ -21,7 +21,7 @@ from fastapi import HTTPException
 from pydantic import ConfigDict, TypeAdapter
 from typing_extensions import NotRequired, TypedDict
 
-from app.security import require_session_id
+from app.core.security import require_session_id
 
 
 def utc_now() -> str:

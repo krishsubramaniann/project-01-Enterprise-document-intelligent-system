@@ -7,12 +7,12 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from app.ai_module.schemas import (
+from app.schemas import (
     CompareResponse, DocumentAnalysis, DocumentWorkflow, ResultReview, ReviewDecision,
     SavedReport, SavedReportInfo, SavedReportPage,
 )
-from app.security import SESSION_RE
-from app.services.session_storage import SessionStorage, utc_now
+from app.core.security import SESSION_RE
+from app.features.documents.storage import SessionStorage, utc_now
 
 
 class ResultReviewStore:

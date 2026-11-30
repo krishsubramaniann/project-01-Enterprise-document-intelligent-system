@@ -8,7 +8,7 @@ from time import time
 
 from fastapi import HTTPException
 
-from app.config.config import Settings
+from app.core.config import Settings
 
 
 class RequestLimits:

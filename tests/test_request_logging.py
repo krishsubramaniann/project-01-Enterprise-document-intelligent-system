@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 from langchain_core.runnables import RunnableLambda
 from openai import RateLimitError
 
-from app.config.config import Settings
-from app.utils.custom_logger import DocumentIntelligenceLogger
+from app.core.config import Settings
+from app.core.logger import DocumentIntelligenceLogger
 
 
 def test_console_progress_and_structured_failure_details(tmp_path, monkeypatch, capsys):

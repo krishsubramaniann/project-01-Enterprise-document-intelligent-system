@@ -5,9 +5,9 @@ from typing import Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from structlog import get_logger
 
-from app.ai_module.document_chat import DocumentChatService
-from app.ai_module.retrieval import IndexService
-from app.utils.custom_logger import LOGGER_NAME
+from app.features.chat.answering import DocumentChatService
+from app.features.documents.retrieval import IndexService
+from app.core.logger import LOGGER_NAME
 
 logger = get_logger(LOGGER_NAME)
 

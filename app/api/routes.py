@@ -13,17 +13,17 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from structlog import get_logger
 
-from app.config.config import Settings
-from app.utils.custom_logger import LOGGER_NAME
-from app.utils.langsmith_tracing import trace_operation
-from app.ai_module.schemas import (
+from app.core.config import Settings
+from app.core.logger import LOGGER_NAME
+from app.core.tracing import trace_operation
+from app.schemas import (
     MAX_CUSTOM_INSTRUCTIONS, AskRequest, ChatResponse, CompareResponse, ConversationRename, DocumentAnalysis, DocumentWorkflow,
     InstructionDefaults, InstructionPreference, ResultReview, ReviewDecision, SavedReport, SavedReportPage,
 )
-from app.security import current_user, get_settings, require_session_id
-from app.ai_module.document_ingestion import read_upload_bytes
-from app.services.document_workflows import PortalService
-from app.services.report_export import export_report
+from app.core.security import current_user, get_settings, require_session_id
+from app.features.documents.ingestion import read_upload_bytes
+from app.portal import PortalService
+from app.features.reports.export import export_report
 
 router = APIRouter(prefix="/api", tags=["Document Portal"])
 logger = get_logger(LOGGER_NAME)

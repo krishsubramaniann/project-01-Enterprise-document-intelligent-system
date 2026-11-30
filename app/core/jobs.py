@@ -13,8 +13,8 @@ from fastapi import HTTPException
 from langchain_core.exceptions import OutputParserException
 from structlog import get_logger
 
-from app.utils.custom_logger import LOGGER_NAME
-from app.utils.provider_errors import provider_failure
+from app.core.logger import LOGGER_NAME
+from app.llm.provider_errors import provider_failure
 
 logger = get_logger(LOGGER_NAME)
 

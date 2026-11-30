@@ -17,11 +17,11 @@ import fitz
 import structlog
 from langsmith import tracing_context
 
-from app.ai_module.document_chat import DocumentChatService
-from app.ai_module.document_ingestion import parse_bytes
-from app.ai_module.schemas import AskRequest, ChatResponse
-from app.config.config import Settings
-from app.services.document_workflows import PortalService
+from app.features.chat.answering import DocumentChatService
+from app.features.documents.ingestion import parse_bytes
+from app.schemas import AskRequest, ChatResponse
+from app.core.config import Settings
+from app.portal import PortalService
 
 HANDBOOK = "eval-travel-handbook.pdf"
 EVAL_USER = "offline-evaluation"

@@ -11,9 +11,9 @@ from openai import APIStatusError
 from langchain_core.runnables import RunnableLambda
 
 from app.api.routes import router
-from app.config.config import Settings
-from app.security import current_user
-from app.services.document_workflows import PortalService
+from app.core.config import Settings
+from app.core.security import current_user
+from app.portal import PortalService
 
 
 @pytest.fixture

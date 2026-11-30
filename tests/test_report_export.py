@@ -3,10 +3,10 @@ from zipfile import ZipFile
 
 import pytest
 
-from app.ai_module.schemas import (
+from app.schemas import (
     ChangeItem, CompareResponse, ComparisonOverview, DocumentAnalysis, SavedReport,
 )
-from app.services.report_export import export_report
+from app.features.reports.export import export_report
 
 
 def analysis_report() -> SavedReport:

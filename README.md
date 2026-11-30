@@ -243,13 +243,13 @@ flowchart TD
 - **Follow-up query rewrite.** After “What was LIC's solvency ratio?”, the follow-up “And the previous year?” can become “What was LIC's solvency ratio in the previous financial year?” The graph searches with the rewritten query and gives the answer model the original question, recent document-chat history, and retrieved excerpts. With no document-chat history, the graph searches with the original question.
 - **Retrieval and citations.** The default search requests up to four chunks from the authenticated user's indexed session. The backend accepts citations only for source IDs included in the current model context. The UI shows the document, page, and excerpt.
 
-Source files include the [document chat graph](app/ai_module/document_chat_graph.py), [routing and answer validation](app/ai_module/document_chat.py), [Chroma retrieval](app/ai_module/retrieval.py), and [conversation orchestration](app/services/conversations.py).
+Source files include the [document chat graph](app/features/chat/graph.py), [routing and answer validation](app/features/chat/answering.py), [Chroma retrieval](app/features/documents/retrieval.py), and [conversation orchestration](app/features/chat/conversations.py).
 
 ## Low-level design
 
-- FastAPI routes validate requests and deliver responses. `PortalService` coordinates Analysis and Compare result caching, model execution, and review creation. [API routes](app/api/routes.py) · [PortalService](app/services/document_workflows.py)
-- General and document chat serialize messages within each conversation. Different conversations can run concurrently. Document chat rechecks the knowledge-base manifest before saving a reply. [Conversation service](app/services/conversations.py)
-- Index writes coordinate per knowledge base. The manifest publishes a batch after Chroma writes and source-file writes succeed. Search filters on manifest hashes, and ingestion retries use stable chunk IDs. The locks are scoped to the running app process. [Index service](app/ai_module/retrieval.py) · [Session storage](app/services/session_storage.py)
+- FastAPI routes validate requests and deliver responses. `PortalService` coordinates Analysis and Compare result caching, model execution, and review creation. [API routes](app/api/routes.py) · [PortalService](app/portal.py)
+- General and document chat serialize messages within each conversation. Different conversations can run concurrently. Document chat rechecks the knowledge-base manifest before saving a reply. [Conversation service](app/features/chat/conversations.py)
+- Index writes coordinate per knowledge base. The manifest publishes a batch after Chroma writes and source-file writes succeed. Search filters on manifest hashes, and ingestion retries use stable chunk IDs. The locks are scoped to the running app process. [Index service](app/features/documents/retrieval.py) · [Session storage](app/features/documents/storage.py)
 
 ## Configure the language model
 
@@ -379,7 +379,7 @@ API clients can retrieve the review using `GET /api/reviews/{review_id}` and the
 Run the offline benchmark from the project root using the chat and embedding providers configured in `.env`.
 
 ```powershell
-.\env\Scripts\python.exe -m app.ai_module.evals
+.\env\Scripts\python.exe -m app.evals
 ```
 
 The runner creates a synthetic two-page handbook and a temporary Chroma index. It checks answer facts and citation pages, missing evidence, and whether greetings, follow-ups, and an unrelated weather question bypass retrieval. It uses real model and embedding calls with the configured providers. The run keeps its JSON report local and disables LangSmith tracing. Application logs go to stderr.

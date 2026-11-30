@@ -9,24 +9,24 @@ from pathlib import Path
 from fastapi import HTTPException
 from structlog import get_logger
 
-from app.config.config import Settings
-from app.ai_module.schemas import AskRequest, ChatResponse, CompareResponse, DocumentAnalysis, DocumentWorkflow
-from app.ai_module.document_chat import DocumentChatService
-from app.ai_module.document_chat_graph import build_document_chat_graph
-from app.ai_module.document_compare import DocumentCompareService
-from app.ai_module.document_analysis import DocumentAnalysisService
-from app.ai_module.document_ingestion import DocumentIngestionService, ParsedDocument, parse_bytes
-from app.ai_module.document_ingestion import make_embedder
-from app.utils.model_provider import ModelProvider
-from app.utils.custom_logger import LOGGER_NAME
-from app.ai_module.retrieval import IndexService
-from app.services.document_result_cache import DocumentResultCache
-from app.services.background_jobs import BackgroundJobs
-from app.services.instruction_defaults import InstructionDefaultsStore
-from app.services.request_limits import RequestLimits
-from app.services.result_reviews import ResultReviewStore
-from app.services.conversations import ConversationService
-from app.services.session_storage import SessionManifest, SessionStorage, StoredMessage
+from app.core.config import Settings
+from app.schemas import AskRequest, ChatResponse, CompareResponse, DocumentAnalysis, DocumentWorkflow
+from app.features.chat.answering import DocumentChatService
+from app.features.chat.graph import build_document_chat_graph
+from app.features.compare.service import DocumentCompareService
+from app.features.analysis.service import DocumentAnalysisService
+from app.features.documents.ingestion import DocumentIngestionService, ParsedDocument, parse_bytes
+from app.features.documents.ingestion import make_embedder
+from app.llm.model_provider import ModelProvider
+from app.core.logger import LOGGER_NAME
+from app.features.documents.retrieval import IndexService
+from app.core.result_cache import DocumentResultCache
+from app.core.jobs import BackgroundJobs
+from app.features.analysis.instructions import InstructionDefaultsStore
+from app.core.request_limits import RequestLimits
+from app.features.reports.reviews import ResultReviewStore
+from app.features.chat.conversations import ConversationService
+from app.features.documents.storage import SessionManifest, SessionStorage, StoredMessage
 
 logger = get_logger(LOGGER_NAME)
 

@@ -11,9 +11,9 @@ from threading import Lock
 from fastapi import HTTPException
 from structlog import get_logger
 
-from app.config.config import Settings
-from app.utils.custom_logger import LOGGER_NAME
-from app.ai_module.document_ingestion import (
+from app.core.config import Settings
+from app.core.logger import LOGGER_NAME
+from app.features.documents.ingestion import (
     Embedder,
     HuggingFaceCreditsUnavailable,
     LOCAL_EMBEDDING_MODEL,
@@ -22,7 +22,7 @@ from app.ai_module.document_ingestion import (
     chunk_pages,
     parse_bytes,
 )
-from app.services.session_storage import IndexedDocument, SessionManifest, SessionStorage
+from app.features.documents.storage import IndexedDocument, SessionManifest, SessionStorage
 
 logger = get_logger(LOGGER_NAME)
 LOCAL_EMBEDDING_PROFILE = f"huggingface-local-fastembed:{LOCAL_EMBEDDING_MODEL}"

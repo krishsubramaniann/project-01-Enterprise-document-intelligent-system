@@ -8,8 +8,8 @@ from cachetools import TTLCache, cachedmethod
 from pydantic import BaseModel
 from structlog import get_logger
 
-from app.utils.custom_logger import LOGGER_NAME
-from app.utils.langsmith_tracing import trace_operation
+from app.core.logger import LOGGER_NAME
+from app.core.tracing import trace_operation
 
 ResponseModel = TypeVar("ResponseModel", bound=BaseModel)
 logger = get_logger(LOGGER_NAME)

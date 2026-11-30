@@ -15,12 +15,12 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 from structlog import get_logger
 
-from app.ai_module.document_analysis import DOCUMENT_WORKFLOW_CONCURRENCY, DocumentAnalysisService
-from app.ai_module.document_ingestion import Page, ParsedDocument
-from app.ai_module.schemas import ChangeItem, CompareResponse, ComparisonOverview
-from app.config.config import Settings
-from app.ai_module.prompt_manager import PromptManager
-from app.utils.custom_logger import LOGGER_NAME
+from app.features.analysis.service import DOCUMENT_WORKFLOW_CONCURRENCY, DocumentAnalysisService
+from app.features.documents.ingestion import Page, ParsedDocument
+from app.schemas import ChangeItem, CompareResponse, ComparisonOverview
+from app.core.config import Settings
+from app.llm.prompt_manager import PromptManager
+from app.core.logger import LOGGER_NAME
 
 logger = get_logger(LOGGER_NAME)
 

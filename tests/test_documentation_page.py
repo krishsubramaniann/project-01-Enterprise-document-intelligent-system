@@ -3,8 +3,8 @@ import importlib
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config.config import Settings
-from app.utils.custom_logger import DocumentIntelligenceLogger
+from app.core.config import Settings
+from app.core.logger import DocumentIntelligenceLogger
 
 
 @pytest.fixture

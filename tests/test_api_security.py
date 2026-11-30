@@ -14,11 +14,11 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai_module.schemas import DocumentAnalysis
-from app.config.config import Settings
-from app.services import request_limits
-from app.services.accounts import _password_hash
-from app.utils.custom_logger import DocumentIntelligenceLogger
+from app.schemas import DocumentAnalysis
+from app.core.config import Settings
+from app.core import request_limits
+from app.features.accounts.store import _password_hash
+from app.core.logger import DocumentIntelligenceLogger
 
 
 PASSWORD = "example test passphrase"

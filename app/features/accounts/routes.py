@@ -8,9 +8,9 @@ from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from app.config.config import Settings
-from app.security import current_user, get_settings
-from app.services.accounts import AccountStore, LOGIN_COOKIE, SESSION_SECONDS
+from app.core.config import Settings
+from app.core.security import current_user, get_settings
+from app.features.accounts.store import AccountStore, LOGIN_COOKIE, SESSION_SECONDS
 
 router = APIRouter(prefix="/api/auth", tags=["Local accounts"])
 USERNAME = re.compile(r"[a-z0-9_-]{3,32}", re.ASCII)
