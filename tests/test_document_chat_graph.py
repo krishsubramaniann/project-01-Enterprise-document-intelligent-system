@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from langchain_core.runnables import RunnableLambda
 
 from app.schemas import AskRequest
-from app.api.routes import router
+from app.routes import router
 from app.core.config import Settings
 from app.core.security import current_user
 from app.portal import PortalService
